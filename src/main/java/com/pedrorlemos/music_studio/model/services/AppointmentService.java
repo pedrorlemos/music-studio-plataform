@@ -27,6 +27,10 @@ public class AppointmentService {
 
     }
 
+    public void deleteAppointment(Long id) {
+        appointmentRepository.deleteById(id);
+    }
+
     public List<Appointment> findAll(){
         return appointmentRepository.findAll();
     }
