@@ -3,6 +3,7 @@ package com.pedrorlemos.music_studio.model.services;
 import com.pedrorlemos.music_studio.model.entities.Appointment;
 import com.pedrorlemos.music_studio.model.repositories.AppointmentRepository;
 import com.pedrorlemos.music_studio.model.services.exceptions.AppointmentConflictException;
+import com.pedrorlemos.music_studio.model.services.exceptions.AppointmentNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,8 +19,8 @@ public class AppointmentService {
 
 
     public Appointment addAppointment(Appointment newAppointment) {
-        for(Appointment appointment : appointmentRepository.findAll()) {
-            if(appointment.overlaps(newAppointment)) {
+        for (Appointment appointment : appointmentRepository.findAll()) {
+            if (appointment.overlaps(newAppointment)) {
                 throw new AppointmentConflictException("Horário ocupado");
             }
         }
@@ -28,10 +29,13 @@ public class AppointmentService {
     }
 
     public void deleteAppointment(Long id) {
+        if (!appointmentRepository.existsById(id)) {
+            throw new AppointmentNotFoundException("Agendamento não encontrado");
+        }
         appointmentRepository.deleteById(id);
     }
 
-    public List<Appointment> findAll(){
+    public List<Appointment> findAll() {
         return appointmentRepository.findAll();
     }
 

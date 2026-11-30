@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.pedrorlemos.music_studio.model.services.exceptions.AppointmentNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -68,5 +69,23 @@ class AppointmentServiceTest {
 
         assertSame(newAppointment, result);
         verify(appointmentRepository).save(newAppointment);
+    }
+
+    @Test
+    void deleteAppointmentDeletesWhenIdExists() {
+        when(appointmentRepository.existsById(1L)).thenReturn(true);
+
+        appointmentService.deleteAppointment(1L);
+
+        verify(appointmentRepository).deleteById(1L);
+    }
+
+    @Test
+    void deleteAppointmentThrowsAndDoesNotDeleteWhenIdDoesNotExist() {
+        when(appointmentRepository.existsById(999L)).thenReturn(false);
+
+        assertThrows(AppointmentNotFoundException.class,
+                () -> appointmentService.deleteAppointment(999L));
+        verify(appointmentRepository, never()).deleteById(any());
     }
 }
