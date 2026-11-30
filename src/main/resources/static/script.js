@@ -970,3 +970,67 @@ monthlyMonthSelect.value = String(currentMonth);
 
 renderMonthlyGrid();
 syncWeeklyFromMonthRow(currentWeek);
+
+/* ==========================================================================
+   Integração com a API do backend (Spring Boot)
+   ========================================================================== */
+
+const TYPE_TO_CATEGORY = {
+    SINGING_LESSON: 'canto',
+    KEYBOARD_LESSON: 'teclado',
+    GUITAR_LESSON: 'guitarra',
+    ACOUSTIC_GUITAR_LESSON: 'violao',
+    BASS_LESSON: 'baixo',
+    BAND_BOOKING: 'ensaio',
+    MUSIC_PRODUCTION: 'producao'
+};
+
+function toBooking(appointment) {
+    return {
+        isoDate: appointment.startTime.substring(0, 10),
+        category: TYPE_TO_CATEGORY[appointment.appointmentType],
+        time: appointment.startTime.substring(11, 16) + ' - ' + appointment.endTime.substring(11, 16),
+        description: appointment.description
+    };
+}
+
+async function loadAppointments() {
+    const response = await fetch('/appointments');
+    const appointments = await response.json();
+    const bookings = appointments.map(toBooking);
+    window.StudioScheduleAPI.setBookings(bookings);
+}
+
+loadAppointments();
+
+const CATEGORY_TO_TYPE = {
+    canto: 'SINGING_LESSON',
+    teclado: 'KEYBOARD_LESSON',
+    guitarra: 'GUITAR_LESSON',
+    violao: 'ACOUSTIC_GUITAR_LESSON',
+    baixo: 'BASS_LESSON',
+    ensaio: 'BAND_BOOKING',
+    producao: 'MUSIC_PRODUCTION'
+};
+
+function toAppointmentRequest(isoDate, category, startVal, endVal, description) {
+    return {
+        appointmentType: CATEGORY_TO_TYPE[category],
+        startTime: isoDate + 'T' + startVal + ':00',
+        endTime: isoDate + 'T' + endVal + ':00',
+        description: description
+    };
+}
+
+async function createAppointment(request) {
+    const response = await fetch('/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request)
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Não foi possível salvar o agendamento.');
+    }
+    return response.json();
+}
