@@ -13,4 +13,10 @@ public class ResourceExceptionHandler {
         StandardError error = new StandardError(409, e.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<StandardError> handleIllegalArgumentException(IllegalArgumentException e) {
+        StandardError error = new StandardError(400, e.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
 }
