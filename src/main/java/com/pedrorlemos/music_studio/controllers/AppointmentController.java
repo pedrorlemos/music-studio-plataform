@@ -1,10 +1,9 @@
 package com.pedrorlemos.music_studio.controllers;
 
+import com.pedrorlemos.music_studio.controllers.dto.AppointmentRequest;
 import com.pedrorlemos.music_studio.model.entities.Appointment;
 import com.pedrorlemos.music_studio.model.services.AppointmentService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -19,5 +18,15 @@ public class AppointmentController {
     @GetMapping
     public List<Appointment> findAll(){
         return appointmentService.findAll();
+    }
+
+    @PostMapping
+    public boolean create(@RequestBody AppointmentRequest request) {
+        Appointment appointment = new Appointment(
+        request.appointmentType(),
+        request.startTime(),
+        request.endTime(),
+        request.description());
+        return appointmentService.addAppointment(appointment);
     }
 }
