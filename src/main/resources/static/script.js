@@ -750,7 +750,7 @@ function openNewBookingModal(initialIsoDate = null, editEventIdx = null) {
 
     bodyEl.querySelector('#btnCancelModal').addEventListener('click', closeModal);
 
-    bodyEl.querySelector('#newBookingForm').addEventListener('submit', (e) => {
+    bodyEl.querySelector('#newBookingForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         errorMsgEl.classList.remove('is-visible');
 
@@ -794,7 +794,14 @@ function openNewBookingModal(initialIsoDate = null, editEventIdx = null) {
                 targetEvents.push(bookingData);
             }
         } else {
-            targetEvents.push(bookingData);
+            try {
+                await createAppointment(toAppointmentRequest(selectedIso, cat, startVal, endVal, description));
+            } catch (err) {
+                errorMsgEl.textContent = err.message;
+                errorMsgEl.classList.add('is-visible');
+                return;
+            }
+            await loadAppointments();
         }
 
         sortDayEvents(targetEvents);
