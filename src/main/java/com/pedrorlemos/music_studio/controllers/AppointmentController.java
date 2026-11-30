@@ -3,6 +3,8 @@ package com.pedrorlemos.music_studio.controllers;
 import com.pedrorlemos.music_studio.controllers.dto.AppointmentRequest;
 import com.pedrorlemos.music_studio.model.entities.Appointment;
 import com.pedrorlemos.music_studio.model.services.AppointmentService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,12 +23,13 @@ public class AppointmentController {
     }
 
     @PostMapping
-    public Appointment create(@RequestBody AppointmentRequest request) {
+    public ResponseEntity<Appointment> create(@RequestBody AppointmentRequest request) {
         Appointment appointment = new Appointment(
         request.appointmentType(),
         request.startTime(),
         request.endTime(),
         request.description());
-        return appointmentService.addAppointment(appointment);
+        Appointment saved = appointmentService.addAppointment(appointment);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 }
