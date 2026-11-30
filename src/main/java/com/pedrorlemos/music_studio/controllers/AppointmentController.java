@@ -38,4 +38,10 @@ public class AppointmentController {
         appointmentService.deleteAppointment(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Appointment> update(@PathVariable Long id, @RequestBody AppointmentRequest request) {
+        Appointment updated = appointmentService.updateAppointment(id, request.appointmentType(), request.startTime(), request.endTime(), request.description());
+        return ResponseEntity.ok(updated);
+    }
 }

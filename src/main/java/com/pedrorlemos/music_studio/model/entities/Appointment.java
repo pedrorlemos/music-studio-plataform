@@ -3,6 +3,7 @@ package com.pedrorlemos.music_studio.model.entities;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+
 @Entity
 public class Appointment {
 
@@ -17,7 +18,8 @@ public class Appointment {
     private LocalDateTime endTime;
     private String description;
 
-    protected Appointment() {}
+    protected Appointment() {
+    }
 
     public Appointment(AppointmentType appointmentType, LocalDateTime startTime, LocalDateTime endTime, String description) {
         validate(startTime, endTime);
@@ -77,5 +79,13 @@ public class Appointment {
         if (!end.isAfter(start)) {
             throw new IllegalArgumentException("O fim deve ser depois do início");
         }
+    }
+
+    public void update(AppointmentType appointmentType, LocalDateTime startTime, LocalDateTime endTime, String description) {
+        validate(startTime, endTime);
+        this.appointmentType = appointmentType;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.description = description;
     }
 }
