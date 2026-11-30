@@ -21,7 +21,7 @@ public class AppointmentController {
     }
 
     @PostMapping
-    public boolean create(@RequestBody AppointmentRequest request) {
+    public Appointment create(@RequestBody AppointmentRequest request) {
         Appointment appointment = new Appointment(
         request.appointmentType(),
         request.startTime(),
